@@ -1,14 +1,15 @@
 # Průběh
 
 ## Hotovo
-- Návrh aplikace v `docs/NAVRH.md`.
+- Návrh a rozhodnutí (`docs/NAVRH.md`).
+- Aplikace: přehled, detail, přidání, úprava, obnova, archiv, typy dokladů, kalendář, kontrola plánovaných cest, úkoly po výměně, ukázka `?demo`.
+- Databáze: tabulky `dok_*`, přístup jen pro rodinu. Ověřeno, že cizí přihlášený ani nepřihlášený nic nevidí a nezapíše.
+- Dlaždice na Rozcestníku a karta v Dokumentaci (na pracovní větvi).
 
-## Teď
-- Čeká se na rozhodnutí otevřených otázek (konec `docs/NAVRH.md`).
+## Zbývá
+- Nasadit: větev `main` a GitHub Pages, sloučit změny v Rozcestníku.
+- Zkontrolovat údaje opsané ze skenů.
+- Ověřit pravidla platnosti na stránkách úřadů (seznam v `docs/NAVRH.md`).
 
-## Potom
-1. Základ s ukázkou `?demo`: přehled, detail, přidání, úprava a obnova dokladu, výpočty s testy.
-2. Databáze (tabulky `dok_*` s Row Level Security) a přihlášení z Rozcestníku.
-3. Naplnění skutečnými daty a odkazy na skeny.
-4. Dlaždice na Rozcestníku a karta v Dokumentaci projektů.
-5. Kontrola cest a úkoly po výměně dokladu.
+## Nápady
+- Skeny přímo v aplikaci (napojení na Dropbox), „Vyřídit najednou“, stránka „Ztráta dokladu“, měsíční e-mail.

@@ -1,6 +1,6 @@
 # Osobní doklady: návrh
 
-Stav: **k odsouhlasení.** Rozhodnutí se zapíšou na konec dokumentu.
+Stav: **odsouhlaseno 28. 12. 2026, postaveno podle něj.** Rozhodnutí jsou na konci dokumentu.
 
 ## K čemu to bude
 1. Na první pohled vidět, který doklad koho z rodiny končí a **kdy začít vyřizovat nový**. Den konce platnosti je pozdě.
@@ -23,7 +23,7 @@ Stav: **k odsouhlasení.** Rozhodnutí se zapíšou na konec dokumentu.
 - Přidat do kalendáře, Upravit, **Obnovit doklad**.
 
 ### Přidat doklad
-Krátký formulář: kdo, typ, země, číslo, vydáno, platí do, odkaz na sken, kde leží. Podle typu a data vydání aplikace platnost navrhne, uživatel ji potvrdí podle dokladu.
+Krátký formulář: kdo, typ, země, číslo, vydáno, platí do, odkaz na sken, kde leží. Podle typu a data vydání aplikace platnost navrhne (např. 10 let, tlačítkem 5 let), uživatel ji potvrdí podle dokladu. Věk ani datum narození se neukládají.
 
 ### Obnova dokladu
 „Obnovit“ založí nový doklad a starý přesune do archivu, nic se nemaže. Staré číslo pasu se hodí do formulářů a platné vízum může být ve starém pasu. Mezitím má doklad stav „vyřizuje se“ (podáno dne, vyzvednout dne).
@@ -47,7 +47,7 @@ Typy a předstihy jsou řádky v databázi, takže nový typ přidá uživatel p
 - 🟠 **začít řešit**: nastal den „konec platnosti minus předstih“
 - 🔴 **prošlý**
 - 🔵 **vyřizuje se**
-- ⚪ **chybí údaj**: není vyplněná platnost nebo sken
+- ⚪ **doplnit**: není vyplněná platnost (chybějící sken se jen vypíše u dokladu)
 
 U pasu se navíc ukazuje „pro cesty mimo EU počítej jen do …“ (konec minus 6 měsíců).
 
@@ -85,7 +85,7 @@ Doklady k autům (STK, pojištění) sem nepatří, hlídá je Car-log.
 ## Datový model
 Tabulky v rodinném Supabase projektu, předpona `dok_`.
 
-**`dok_typy`**: `id`, `nazev`, `ikona`, `predstih_mesicu`, `platnost_let`, `platnost_let_do_15`, `postup` (co vzít s sebou a kam jít), `poradi`
+**`dok_typy`**: `id`, `nazev`, `ikona`, `predstih_mesicu`, `platnosti_let` (nabízené délky, první je výchozí), `rezerva_cesta_mesicu` (vyplněno = kontroluje se proti cestám), `bez_konce`, `ukoly_po_vymene`, `postup` (co vzít s sebou a kam jít), `poradi`
 
 **`dok_doklady`**
 
@@ -96,7 +96,7 @@ Tabulky v rodinném Supabase projektu, předpona `dok_`.
 | `typ_id` | text | odkaz na `dok_typy` |
 | `upresneni` | text | např. skupiny řidičáku, druh víza |
 | `zeme` | text | ISO kód |
-| `cislo` | text | podle rozhodnutí 2 |
+| `cislo` | text | celé, na stránce skryté za tlačítkem |
 | `vydano`, `platnost_do` | date | `platnost_do` prázdné = bez konce nebo chybí, rozliší `bez_konce` |
 | `bez_konce` | boolean | |
 | `predstih_mesicu` | integer | prázdné = podle typu |
@@ -109,7 +109,7 @@ Tabulky v rodinném Supabase projektu, předpona `dok_`.
 
 **`dok_soubory`**: `id`, `doklad_id`, `popis` (přední strana, zadní strana), `url`, `cesta`, `poradi`
 
-**`dok_ukoly`**: `id`, `doklad_id`, `text`, `hotovo` (úkoly po výměně, až ve druhém kroku)
+**`dok_ukoly`**: `id`, `doklad_id`, `text`, `hotovo` (úkoly po výměně)
 
 Barva stavu ani „začít řešit“ se neukládají, počítají se z dat ve `vypocty.js`.
 
@@ -125,11 +125,15 @@ Statická stránka bez buildu na GitHub Pages, data a přihlášení v Supabase,
 `index.html`, `styles.css`, `app.js`, `vypocty.js` (výpočty bez stránky, s testy), `uloziste.js` (Supabase nebo paměť), `demo.js`, `supabase/schema.sql`.
 V záhlaví odkaz „← Rozcestník“, na Rozcestníku nová dlaždice a karta v Dokumentaci.
 
-## Otevřené otázky
-1. **Kdo co vidí.** a) celá rodina všechno (doporučeno: na cestách má kdokoli po ruce doklady ostatních), b) každý jen svoje a rodiče všechno.
-2. **Číslo dokladu.** a) celé, skryté za tlačítkem, s kopírováním (doporučeno: hodí se do formulářů), b) jen poslední 4 znaky.
-3. **Skeny.** A odkaz do sdílené složky (doporučeno na začátek), nebo rovnou B napojení na Dropbox.
-4. **Naplnění daty.** a) údaje ze skenů opíše Claude a uživatel je zkontroluje, b) uživatel je zadá sám.
+Doklad, skeny, archivace starého a úkoly se ukládají najednou databázovou funkcí `dok_uloz`, takže obnova nemůže zůstat napůl.
+
+## Rozhodnuto
+1. **Kdo co vidí:** celá rodina všechno.
+2. **Číslo dokladu:** celé, skryté za tlačítkem, s kopírováním. Rodné číslo se neukládá, zápis s lomítkem odmítne formulář i databáze.
+3. **Skeny:** odkaz na soubor v Dropboxu. Napojení na Dropbox (cesta B) může přijít později.
+4. **Naplnění:** údaje ze skenů opíše Claude, uživatel je zkontroluje.
+
+Odloženo: „Vyřídit najednou“, stránka „Ztráta dokladu“ (kontakty je potřeba ověřit na stránkách úřadů), měsíční e-mail.
 
 ## Zdroje pravidel
 Ověřeno 28. 12. 2026 přes vyhledávač. Samotné stránky úřadů nešly z vývojového prostředí otevřít, před spuštěním je potřeba je projít.
