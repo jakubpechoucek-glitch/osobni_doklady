@@ -1,0 +1,15 @@
+# Skutečné doklady, skeny a exporty do veřejného repozitáře nikdy nepatří
+data/
+soukrome/
+skeny/
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.docx
+*.xlsx
+*.csv
+*.env
+.env*
+node_modules/
